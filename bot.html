@@ -23,9 +23,11 @@ button:hover{background:#e2e8f0}
 <header><h2>🤖 Grade 8 Ministry Exam Bot</h2></header>
 <div id="chat"></div>
 <a href="index.html" class="back">⬅️ Back to Home Page</a>
+<script src="social_q.js"></script>
 <script src="english_q.js"></script>
 <script src="maths_q.js"></script>
 <script src="science_q.js"></script>
+<script src="social_q.js"></script>
 <script src="english_q.js"></script>
 <script src="maths_q.js"></script>
 <script src="science_q.js?v=2"></script>
@@ -82,7 +84,7 @@ function start() {
     {text:"🔬 General Science (60 Qs) (60 Questions)", action:()=>selectSub("General Science")},
     {text:"📐 Mathematics (40 Qs)", action:()=>selectSub("Mathematics")},
     {text:"📖 English (50 Qs)", action:()=>selectSub("English")},
-    {text:"🌍 Social Studies", action:()=>selectSub("Social Studies")}
+    {text:"🌍 Social Studies (70 Qs)", action:()=>selectSub("Social Studies")}
   ]);
 }
 
@@ -126,7 +128,7 @@ function checkAns(choice) {
     setTimeout(askQ, 1000);
   }, 300);
 }
-if(window.mathsQuestions) data["Mathematics"] = window.mathsQuestions; if(window.englishQuestions) data["English"] = window.englishQuestions; start();
+if(window.mathsQuestions) data["Mathematics"] = window.mathsQuestions; if(window.englishQuestions) data["English"] = window.englishQuestions; if(window.socialQuestions) data["Social Studies"] = window.socialQuestions; start();
 </script>
 </body>
 </html>
