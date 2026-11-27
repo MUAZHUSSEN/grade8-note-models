@@ -59,7 +59,7 @@ function saveName(){
 }
 function selectSub(s){
   sub=s;idx=0;score=0;answered=0;
-  qList=[...data[s]].sort(()=>Math.random()-0.5);
+  qList=s==="English"?[...data[s].slice(0,4),...data[s].slice(4).sort(()=>Math.random()-0.5)]:[...data[s]].sort(()=>Math.random()-0.5);
   addMsg(s,"user");startTimer(qList.length);setTimeout(askQ,400);
 }
 function finishQuiz(timeUp){
