@@ -6,8 +6,9 @@
 <title>Grade 8 Ministry Study Bot</title>
 <style>
 body{font-family:sans-serif;margin:0;background:#eef2f7;display:flex;flex-direction:column;height:100vh}
-header{background:#1e3a8a;color:white;padding:15px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
-header h2{margin:0;font-size:18px}
+header{background:#1e3a8a;color:white;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+header h2{margin:0;font-size:16px}
+#timer{background:#ef4444;color:white;padding:5px 10px;border-radius:6px;font-weight:bold;font-size:14px;display:none}
 #chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-width:600px;width:100%;margin:auto;box-sizing:border-box}
 .msg{padding:12px 15px;border-radius:15px;max-width:85%;line-height:1.5;font-size:15px}
 .bot{background:white;color:#1f2937;align-self:flex-start;border-bottom-left-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
@@ -20,38 +21,39 @@ button:hover{background:#e2e8f0}
 </style>
 </head>
 <body>
-<header><h2>🤖 Grade 8 Ministry Exam Bot</h2></header>
+<header><h2>🤖 Grade 8 Exam Bot</h2><div id="timer">⏱️ 00:00</div></header>
 <div id="chat"></div>
 <a href="index.html" class="back">⬅️ Back to Home Page</a>
-<script src="social_q.js"></script>
-<script src="english_q.js"></script>
-<script src="maths_q.js"></script>
 <script src="science_q.js"></script>
-<script src="social_q.js"></script>
-<script src="english_q.js"></script>
 <script src="maths_q.js"></script>
-<script src="science_q.js?v=2"></script>
+<script src="english_q.js"></script>
+<script src="social_q.js"></script>
 <script>
 const data = {
-  "General Science": window.scienceQuestions,
   "General Science": window.scienceQuestions || [],
-  "Mathematics": [
-    {q:"1. Solve for x: 3x - 5 = 16", opts:["A. 5","B. 6","C. 7","D. 21"], ans:2, exp:"Add 5 to both sides: 3x = 21. Divide by 3: x = 7."},
-    {q:"2. What is the value of √144 + √25?", opts:["A. 13","B. 17","C. 19","D. 169"], ans:1, exp:"√144 = 12 and √25 = 5. Therefore, 12 + 5 = 17."}
-  ],
-  "English": [
-    {q:"1. If it _____ tomorrow, we will cancel the trip.", opts:["A. rained","B. rains","C. will rain","D. raining"], ans:1, exp:"In First Conditional sentences, the 'if-clause' uses Simple Present tense ('rains')."},
-    {q:"2. The letter _____ by the student yesterday.", opts:["A. wrote","B. is written","C. was written","D. writes"], ans:2, exp:"Since the action happened 'yesterday' (past) and is passive, we use 'was written'."}
-  ],
-  "Social Studies": [
-    {q:"1. Which layer of the Earth's atmosphere contains the ozone layer?", opts:["A. Troposphere","B. Stratosphere","C. Mesosphere","D. Thermosphere"], ans:1, exp:"The stratosphere contains the ozone layer, which absorbs harmful UV radiation."},
-    {q:"2. The Battle of Adwa took place in:", opts:["A. 1888 E.C.","B. 1896 G.C.","C. 1935 G.C.","D. 1855 G.C."], ans:1, exp:"The historic Battle of Adwa was fought on March 2, 1896 G.C."}
-  ]
+  "Mathematics": window.mathsQuestions || [],
+  "English": window.englishQuestions || [],
+  "Social Studies": window.socialQuestions || []
 };
+const chat = document.getElementById('chat'), timerEl = document.getElementById('timer');
+let sub = "", idx = 0, score = 0, answered = 0, timeLeft = 0, timerInt = null;
 
-const chat = document.getElementById('chat');
-let sub = "", idx = 0, score = 0, answered = 0;
-
+function startTimer(mins) {
+  clearInterval(timerInt);
+  timeLeft = mins * 60;
+  timerEl.style.display = 'block';
+  updateTimerUI();
+  timerInt = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft <= 0) { clearInterval(timerInt); finishQuiz(true); }
+  }, 1000);
+}
+function updateTimerUI() {
+  const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+  const s = String(timeLeft % 60).padStart(2, '0');
+  timerEl.textContent = `⏱️ ${m}:${s}`;
+}
 function addMsg(text, sender, btns = [], showFinish = false) {
   const div = document.createElement('div');
   div.className = 'msg ' + sender;
@@ -68,8 +70,8 @@ function addMsg(text, sender, btns = [], showFinish = false) {
     if(showFinish && answered > 0) {
       const fBtn = document.createElement('button');
       fBtn.className = 'finish-btn';
-      fBtn.textContent = '🏁 Finish & See Score (' + score + '/' + answered + ')';
-      fBtn.onclick = () => { optDiv.remove(); finishQuiz(); };
+      fBtn.textContent = `🏁 Finish & See Score (${score}/${answered})`;
+      fBtn.onclick = () => { optDiv.remove(); finishQuiz(false); };
       optDiv.appendChild(fBtn);
     }
     div.appendChild(optDiv);
@@ -77,42 +79,39 @@ function addMsg(text, sender, btns = [], showFinish = false) {
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
 }
-
 function start() {
+  clearInterval(timerInt);
+  timerEl.style.display = 'none';
   chat.innerHTML = "";
-  addMsg("Hello! 👋 I am the Grade 8 Ministry Study Bot created by <b>Muaz Hussen</b>. Which subject do you want to practice today?", "bot", [
-    {text:"🔬 General Science (60 Qs) (60 Questions)", action:()=>selectSub("General Science")},
-    {text:"📐 Mathematics (40 Qs)", action:()=>selectSub("Mathematics")},
-    {text:"📖 English (50 Qs)", action:()=>selectSub("English")},
-    {text:"🌍 Social Studies (70 Qs)", action:()=>selectSub("Social Studies")}
+  addMsg("Hello! 👋 I am the Grade 8 Ministry Study Bot by <b>Muaz Hussen</b>. Choose a subject (1 min per question):", "bot", [
+    {text:"🔬 General Science (60 Qs • 60 Min)", action:()=>selectSub("General Science")},
+    {text:"📐 Mathematics (40 Qs • 40 Min)", action:()=>selectSub("Mathematics")},
+    {text:"📖 English (50 Qs • 50 Min)", action:()=>selectSub("English")},
+    {text:"🌍 Social Studies (70 Qs • 70 Min)", action:()=>selectSub("Social Studies")}
   ]);
 }
-
 function selectSub(s) {
   sub = s; idx = 0; score = 0; answered = 0;
   addMsg(s, "user");
+  startTimer(data[sub].length);
   setTimeout(askQ, 400);
 }
-
-function finishQuiz() {
-  addMsg(`🎉 Quiz Stopped/Completed! Your score is: <b>${score} / ${answered}</b>. Would you like to practice another subject?`, "bot", [
-    {text:"🔄 Yes, Try Another Subject", action:start}
+function finishQuiz(timeUp = false) {
+  clearInterval(timerInt);
+  const title = timeUp ? "⏰ <b>Time is up!</b>" : "🎉 <b>Quiz Completed!</b>";
+  addMsg(`${title}<br>Your final score is: <b>${score} / ${answered}</b> (Total questions: ${data[sub].length}).`, "bot", [
+    {text:"🔄 Try Another Subject", action:start}
   ]);
 }
-
 function askQ() {
   const list = data[sub];
   if(idx < list.length) {
     const item = list[idx];
     addMsg(`<small style="color:#64748b">Question ${idx+1} of ${list.length}</small><br><b>${item.q}</b>`, "bot", item.opts.map((o, i) => ({
-      text: o,
-      action: () => checkAns(i)
+      text: o, action: () => checkAns(i)
     })), true);
-  } else {
-    finishQuiz();
-  }
+  } else { finishQuiz(false); }
 }
-
 function checkAns(choice) {
   const item = data[sub][idx];
   answered++;
@@ -122,13 +121,13 @@ function checkAns(choice) {
       score++;
       addMsg(`✅ <b>Correct!</b><br>${item.exp}`, "bot");
     } else {
-      addMsg(`❌ <b>Incorrect!</b> The correct answer is <b>${item.opts[item.ans]}</b>.<br>💡 <b>Explanation:</b> ${item.exp}`, "bot");
+      addMsg(`❌ <b>Incorrect!</b> Correct: <b>${item.opts[item.ans]}</b>.<br>💡 ${item.exp}`, "bot");
     }
     idx++;
-    setTimeout(askQ, 1000);
+    setTimeout(askQ, 900);
   }, 300);
 }
-if(window.mathsQuestions) data["Mathematics"] = window.mathsQuestions; if(window.englishQuestions) data["English"] = window.englishQuestions; if(window.socialQuestions) data["Social Studies"] = window.socialQuestions; start();
+start();
 </script>
 </body>
 </html>
