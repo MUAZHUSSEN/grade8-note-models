@@ -25,18 +25,18 @@ input{width:100%;padding:10px;margin-top:8px;border:1px solid #94a3b8;border-rad
 </style>
 </head>
 <body>
-<header><h2>🤖 Grade 8 Exam Bot</h2><div id="timer">⏱️ 00:00</div></header>
+<header><h2>🤖 Grade 8 Exam Bot</h2></header>
 <div id="chat"></div>
 <a href="index.html" class="back">⬅️ Back to Home Page</a>
 <script src="science_q.js"></script><script src="maths_q.js"></script><script src="english_q.js"></script><script src="social_q.js"></script>
 <script>
 const data={"General Science":window.scienceQuestions||[],"Mathematics":window.mathsQuestions||[],"English":window.englishQuestions||[],"Social Studies":window.socialQuestions||[]};
 const passageBox=`<div class="passage"><b>📖 Passage: The Importance of Reading</b><br><br>Reading is one of the most valuable habits a person can develop. It not only improves language skills but also broadens the mind and increases knowledge. People who read regularly often have better vocabulary, stronger writing skills, and greater empathy for others.<br><br>There are many types of reading materials. Some people enjoy novels, which tell stories about characters and events. Others prefer non-fiction books that provide facts and information about the real world. Newspapers and magazines keep readers informed about current events, while poetry offers beauty and emotion in a few carefully chosen words.<br><br>Reading also has academic benefits. Students who read for pleasure tend to perform better in school. They can understand complex texts more easily and express their ideas more clearly. In addition, reading helps improve concentration and focus, which are important skills in every area of life.<br><br>In today's digital world, reading has become easier than ever. E-books, online articles, and audiobooks allow people to read anywhere and at any time. However, many people spend more time on social media than on reading books. Experts suggest that setting aside just twenty minutes a day for reading can make a significant difference.<br><br>In conclusion, reading is a powerful tool for personal growth. Whether it is a novel, a newspaper, or an online article, reading enriches our lives and helps us become better thinkers and communicators.</div>`;
-const chat=document.getElementById('chat'),timerEl=document.getElementById('timer');
+const chat=document.getElementById('chat'),timerEl=null;
 let studentName="",sub="",qList=[],idx=0,score=0,answered=0,timeLeft=0,timerInt=null;
 
-function startTimer(mins){clearInterval(timerInt);timeLeft=mins*60;timerEl.style.display='block';updateTimer();timerInt=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInt);finishQuiz(true);}},1000);}
-function updateTimer(){timerEl.textContent=`⏱️ ${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`;}
+function startTimer(mins){clearInterval(timerInt);timeLeft=mins*60;updateTimer();timerInt=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInt);finishQuiz(true);}},1000);}
+function getTimeStr(){return `⏱️ ${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`;}function updateTimer(){document.querySelectorAll('.q-timer').forEach(el=>el.textContent=getTimeStr());}
 function addMsg(html,sender,btns=[],showFinish=false){
   const d=document.createElement('div');d.className='msg '+sender;d.innerHTML=html;
   if(btns.length){const o=document.createElement('div');o.className='options';btns.forEach(b=>{const btn=document.createElement('button');btn.textContent=b.text;if(b.cls)btn.className=b.cls;btn.onclick=()=>{o.remove();b.action();};o.appendChild(btn);});
@@ -44,7 +44,7 @@ function addMsg(html,sender,btns=[],showFinish=false){
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
 function start(){
-  clearInterval(timerInt);timerEl.style.display='none';chat.innerHTML="";
+  clearInterval(timerInt);chat.innerHTML="";
   addMsg("Hello! 👋 Welcome to the <b>Grade 8 Ministry Exam Portal</b> by <b>Muaz Hussen</b>.<br>Please enter your <b>Full Name</b> for your exam certificate:<input id='sname' placeholder='e.g. Muaz Hussen'>","bot",[{text:"➡️ Continue",cls:"primary-btn",action:saveName}]);
 }
 function saveName(){
@@ -63,7 +63,7 @@ function selectSub(s){
   addMsg(s,"user");startTimer(qList.length);setTimeout(askQ,400);
 }
 function finishQuiz(timeUp){
-  clearInterval(timerInt);timerEl.style.display='none';
+  clearInterval(timerInt);
   const total=answered||1,pct=Math.round((score/total)*100);
   const grade=pct>=85?"Excellent 🌟":pct>=70?"Very Good 👏":pct>=50?"Pass 👍":"Keep Practicing 💪";
   addMsg(`${timeUp?"⏰ <b>Time's up!</b>":"🎉 <b>Exam Completed!</b>"}<div class="cert"><h3>🏆 CERTIFICATE OF ACHIEVEMENT</h3><p>Awarded to: <b>${studentName}</b></p><p>Subject: <b>${sub}</b></p><p style="font-size:18px;color:#1e3a8a;margin:8px 0"><b>Score: ${score} / ${answered} (${pct}%)</b></p><p>Result: <b>${grade}</b></p><div class="badge">✔ Verified by Muaz Hussen's Grade 8 Portal</div></div>`,"bot",[
@@ -76,7 +76,7 @@ function askQ(){
     const item=qList[idx];
     let qText=item.q.replace(/^\d+\.\s*/,'');
     if(qText.includes('[Passage')){qText=qText.replace(/\[Passage[^\]]*\]/,passageBox+'<br>');}
-    addMsg(`<small style="color:#64748b">Question ${idx+1} of ${qList.length}</small><br><b>${idx+1}. ${qText}</b>`,"bot",item.opts.map((o,i)=>({text:o,action:()=>checkAns(i)})),true);
+    addMsg(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><small style="color:#64748b">Question ${idx+1} of ${qList.length}</small><span class="q-timer" style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:bold;">${getTimeStr()}</span></div><b>${idx+1}. ${qText}</b>`,"bot",item.opts.map((o,i)=>({text:o,action:()=>checkAns(i)})),true);
   }else{finishQuiz(false);}
 }
 function checkAns(c){
