@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>የ8ኛ ክፍል ጥናት ቦት (Study Bot)</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#eef2f7;display:flex;flex-direction:column;height:100vh}
+header{background:#1e3a8a;color:white;padding:15px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+header h2{margin:0;font-size:18px}
+#chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;max-width:600px;width:100%;margin:auto;box-sizing:border-box}
+.msg{padding:12px 15px;border-radius:15px;max-width:85%;line-height:1.5;font-size:15px}
+.bot{background:white;color:#1f2937;align-self:flex-start;border-bottom-left-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+.user{background:#2563eb;color:white;align-self:flex-end;border-bottom-right-radius:2px}
+.options{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+button{background:#f1f5f9;border:1px solid #cbd5e1;padding:10px;border-radius:8px;text-align:left;font-size:14px;cursor:pointer;font-weight:bold;color:#1e293b}
+button:hover{background:#e2e8f0}
+.back{display:block;text-align:center;padding:10px;background:#fff;color:#1e3a8a;text-decoration:none;font-weight:bold;border-top:1px solid #ddd}
+</style>
+</head>
+<body>
+<header><h2>🤖 የ8ኛ ክፍል ሚኒስትሪ ረዳት ቦት</h2></header>
+<div id="chat"></div>
+<a href="index.html" class="back">⬅️ ወደ ዋናው ገጽ ተመለስ</a>
+<script>
+const data = {
+  "General Science": [
+    {q:"1. የሰው ልጅ ደም ቀይ ቀለም እንዲኖረው የሚያደርገው ንጥረ ነገር ምንድን ነው?", opts:["A. ፕላዝማ","B. ሄሞግሎቢን","C. ፕሌትሌት","D. ነጭ የደም ሴል"], ans:1, exp:"ሄሞግሎቢን (Hemoglobin) በቀይ የደም ሴሎች ውስጥ የሚገኝ ብረት (Iron) ያለው ፕሮቲን ሲሆን ለደም ቀይ ቀለም ይሰጣል።"},
+    {q:"2. የውሃ (Water) ኬሚካላዊ ቀመር የቱ ነው?", opts:["A. CO2","B. NaCl","C. H2O","D. O2"], ans:2, exp:"ውሃ ከሁለት ሃይድሮጅን (H2) እና ከአንድ ኦክስጅን (O) አተሞች ስለሚሰራ ቀመሩ H2O ነው።"}
+  ],
+  "Mathematics": [
+    {q:"1. 2x + 6 = 14 ከሆነ የ x ዋጋ ስንት ነው?", opts:["A. 3","B. 4","C. 5","D. 10"], ans:1, exp:"2x = 14 - 6 => 2x = 8 => x = 8 / 2 = 4 ይሆናል።"},
+    {q:"2. የአንድ ሶስት ማዕዘን (Triangle) የውስጥ ማዕዘናት ድምር ስንት ዲግሪ ነው?", opts:["A. 90°","B. 360°","C. 180°","D. 270°"], ans:2, exp:"የማንኛውም ሶስት ማዕዘን ሶስቱ የውስጥ ማዕዘናት ሲደመሩ ሁልጊዜ 180° ናቸው።"}
+  ],
+  "English": [
+    {q:"1. She _____ to school every day.", opts:["A. go","B. goes","C. going","D. gone"], ans:1, exp:"ድርጊቱ በየቀኑ የሚደረግ (Simple Present) ስለሆነና ባለቤቱ 'She' ስለሆነ ግሱ 's' ይወስዳል (goes)።"},
+    {q:"2. What is the synonym of 'Happy'?", opts:["A. Sad","B. Angry","C. Joyful","D. Tired"], ans:2, exp:"'Joyful' ማለት ደስተኛ ማለት ሲሆን ከ 'Happy' ጋር ተመሳሳይ ትርጉም (Synonym) አለው።"}
+  ],
+  "Social Studies": [
+    {q:"1. በአፍሪካ ረጅሙ ወንዝ የቱ ነው?", opts:["A. ኮንጎ","B. አባይ (Nile)","C. ኒጀር","D. ዛምቤዚ"], ans:1, exp:"የአባይ ወንዝ (Nile River) በዓለምም ሆነ በአፍሪካ ረጅሙ ወንዝ ነው።"},
+    {q:"2. የኢትዮጵያ ዋና ከተማ አዲስ አበባ የተመሰረተችው በማን ነው?", opts:["A. አፄ ቴዎድሮስ","B. አፄ ዮሐንስ","C. አፄ ምኒልክ እና እቴጌ ጣይቱ","D. አፄ ኃይለሥላሴ"], ans:2, exp:"አዲስ አበባ በ1879 ዓ.ም በአፄ ምኒልክ እና በእቴጌ ጣይቱ ተመሰረተች።"}
+  ]
+};
+
+const chat = document.getElementById('chat');
+let sub = "", idx = 0, score = 0;
+
+function addMsg(text, sender, btns = []) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+  div.innerHTML = text;
+  if(btns.length > 0) {
+    const optDiv = document.createElement('div');
+    optDiv.className = 'options';
+    btns.forEach(b => {
+      const btn = document.createElement('button');
+      btn.textContent = b.text;
+      btn.onclick = () => { optDiv.remove(); b.action(); };
+      optDiv.appendChild(btn);
+    });
+    div.appendChild(optDiv);
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function start() {
+  chat.innerHTML = "";
+  addMsg("ሰላም! 👋 እኔ በሙአዝ ሁሴን የተዘጋጀሁ የ8ኛ ክፍል ሚኒስትሪ ጥናት ቦት ነኝ። ዛሬ በየትኛው ትምህርት ልፈትንህ?", "bot", [
+    {text:"🔬 General Science", action:()=>selectSub("General Science")},
+    {text:"📐 Mathematics", action:()=>selectSub("Mathematics")},
+    {text:"📖 English", action:()=>selectSub("English")},
+    {text:"🌍 Social Studies", action:()=>selectSub("Social Studies")}
+  ]);
+}
+
+function selectSub(s) {
+  sub = s; idx = 0; score = 0;
+  addMsg(s, "user");
+  setTimeout(askQ, 400);
+}
+
+function askQ() {
+  const list = data[sub];
+  if(idx < list.length) {
+    const item = list[idx];
+    addMsg(item.q, "bot", item.opts.map((o, i) => ({
+      text: o,
+      action: () => checkAns(i)
+    })));
+  } else {
+    addMsg(`🎉 ጨርሰሃል! ውጤትህ፡ <b>${score} / ${list.length}</b> ነው። ሌላ ትምህርት መሞከር ትፈልጋለህ?`, "bot", [
+      {text:"🔄 አዎ፣ እንደገና ልጀምር", action:start}
+    ]);
+  }
+}
+
+function checkAns(choice) {
+  const item = data[sub][idx];
+  addMsg(item.opts[choice], "user");
+  setTimeout(() => {
+    if(choice === item.ans) {
+      score++;
+      addMsg(`✅ <b>ትክክል!</b><br>${item.exp}`, "bot");
+    } else {
+      addMsg(`❌ <b>ተሳስተሃል!</b> ትክክለኛው መልስ <b>${item.opts[item.ans]}</b> ነው።<br>💡 <b>ማብራሪያ፡</b> ${item.exp}`, "bot");
+    }
+    idx++;
+    setTimeout(askQ, 1200);
+  }, 400);
+}
+start();
+</script>
+</body>
+</html>
