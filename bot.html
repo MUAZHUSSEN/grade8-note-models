@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="am">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>የ8ኛ ክፍል ጥናት ቦት (Study Bot)</title>
+<title>Grade 8 Ministry Study Bot</title>
 <style>
 body{font-family:sans-serif;margin:0;background:#eef2f7;display:flex;flex-direction:column;height:100vh}
 header{background:#1e3a8a;color:white;padding:15px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
@@ -19,26 +19,38 @@ button:hover{background:#e2e8f0}
 </style>
 </head>
 <body>
-<header><h2>🤖 የ8ኛ ክፍል ሚኒስትሪ ረዳት ቦት</h2></header>
+<header><h2>🤖 Grade 8 Ministry Exam Bot</h2></header>
 <div id="chat"></div>
-<a href="index.html" class="back">⬅️ ወደ ዋናው ገጽ ተመለስ</a>
+<a href="index.html" class="back">⬅️ Back to Home Page</a>
 <script>
 const data = {
   "General Science": [
-    {q:"1. የሰው ልጅ ደም ቀይ ቀለም እንዲኖረው የሚያደርገው ንጥረ ነገር ምንድን ነው?", opts:["A. ፕላዝማ","B. ሄሞግሎቢን","C. ፕሌትሌት","D. ነጭ የደም ሴል"], ans:1, exp:"ሄሞግሎቢን (Hemoglobin) በቀይ የደም ሴሎች ውስጥ የሚገኝ ብረት (Iron) ያለው ፕሮቲን ሲሆን ለደም ቀይ ቀለም ይሰጣል።"},
-    {q:"2. የውሃ (Water) ኬሚካላዊ ቀመር የቱ ነው?", opts:["A. CO2","B. NaCl","C. H2O","D. O2"], ans:2, exp:"ውሃ ከሁለት ሃይድሮጅን (H2) እና ከአንድ ኦክስጅን (O) አተሞች ስለሚሰራ ቀመሩ H2O ነው።"}
+    {q:"1. Which component of human blood is responsible for transporting oxygen?", opts:["A. Plasma","B. White blood cells","C. Red blood cells","D. Platelets"], ans:2, exp:"Red blood cells contain hemoglobin, which binds with oxygen and carries it from the lungs to body tissues."},
+    {q:"2. Which of the following is a vector quantity?", opts:["A. Mass","B. Temperature","C. Time","D. Velocity"], ans:3, exp:"Velocity has both magnitude and direction, making it a vector quantity."},
+    {q:"3. What is the chemical formula of sulfuric acid?", opts:["A. HCl","B. H2SO4","C. HNO3","D. NaOH"], ans:1, exp:"Sulfuric acid consists of two hydrogen atoms, one sulfur atom, and four oxygen atoms (H2SO4)."},
+    {q:"4. Which organelle is known as the 'powerhouse' of the cell?", opts:["A. Nucleus","B. Ribosome","C. Mitochondrion","D. Chloroplast"], ans:2, exp:"Mitochondria generate most of the cell's energy (ATP) through cellular respiration."},
+    {q:"5. The bending of light when it passes from one medium to another is called:", opts:["A. Reflection","B. Refraction","C. Dispersion","D. Absorption"], ans:1, exp:"Refraction is the bending of light caused by a change in its speed as it enters a different medium."}
   ],
   "Mathematics": [
-    {q:"1. 2x + 6 = 14 ከሆነ የ x ዋጋ ስንት ነው?", opts:["A. 3","B. 4","C. 5","D. 10"], ans:1, exp:"2x = 14 - 6 => 2x = 8 => x = 8 / 2 = 4 ይሆናል።"},
-    {q:"2. የአንድ ሶስት ማዕዘን (Triangle) የውስጥ ማዕዘናት ድምር ስንት ዲግሪ ነው?", opts:["A. 90°","B. 360°","C. 180°","D. 270°"], ans:2, exp:"የማንኛውም ሶስት ማዕዘን ሶስቱ የውስጥ ማዕዘናት ሲደመሩ ሁልጊዜ 180° ናቸው።"}
+    {q:"1. Solve for x: 3x - 5 = 16", opts:["A. 5","B. 6","C. 7","D. 21"], ans:2, exp:"Add 5 to both sides: 3x = 21. Divide by 3: x = 7."},
+    {q:"2. What is the value of √144 + √25?", opts:["A. 13","B. 17","C. 19","D. 169"], ans:1, exp:"√144 = 12 and √25 = 5. Therefore, 12 + 5 = 17."},
+    {q:"3. In a right-angled triangle, if the two legs are 6 cm and 8 cm, what is the length of the hypotenuse?", opts:["A. 10 cm","B. 12 cm","C. 14 cm","D. 48 cm"], ans:0, exp:"By Pythagoras theorem: c² = 6² + 8² = 36 + 64 = 100. So c = √100 = 10 cm."},
+    {q:"4. Which of the following is an irrational number?", opts:["A. 0.75","B. √16","C. 3/4","D. √7"], ans:3, exp:"√7 cannot be written as a simple fraction of two integers, so it is an irrational number."},
+    {q:"5. What is the probability of getting an even number when rolling a fair six-sided die?", opts:["A. 1/6","B. 1/3","C. 1/2","D. 2/3"], ans:2, exp:"Even numbers on a die are {2, 4, 6} (3 outcomes out of 6). 3/6 simplifies to 1/2."}
   ],
   "English": [
-    {q:"1. She _____ to school every day.", opts:["A. go","B. goes","C. going","D. gone"], ans:1, exp:"ድርጊቱ በየቀኑ የሚደረግ (Simple Present) ስለሆነና ባለቤቱ 'She' ስለሆነ ግሱ 's' ይወስዳል (goes)።"},
-    {q:"2. What is the synonym of 'Happy'?", opts:["A. Sad","B. Angry","C. Joyful","D. Tired"], ans:2, exp:"'Joyful' ማለት ደስተኛ ማለት ሲሆን ከ 'Happy' ጋር ተመሳሳይ ትርጉም (Synonym) አለው።"}
+    {q:"1. If it _____ tomorrow, we will cancel the trip.", opts:["A. rained","B. rains","C. will rain","D. raining"], ans:1, exp:"In First Conditional sentences, the 'if-clause' uses Simple Present tense ('rains') and the main clause uses 'will + verb'."},
+    {q:"2. The letter _____ by the student yesterday.", opts:["A. wrote","B. is written","C. was written","D. writes"], ans:2, exp:"Since the action happened 'yesterday' (past) and is in passive voice, we use 'was + past participle' (was written)."},
+    {q:"3. Mount Kilimanjaro is _____ mountain in Africa.", opts:["A. high","B. higher","C. the highest","D. most high"], ans:2, exp:"We use the superlative form ('the highest') when comparing one thing against a whole group."},
+    {q:"4. They have lived in Worabe _____ 2018.", opts:["A. for","B. since","C. in","D. at"], ans:1, exp:"We use 'since' with a specific starting point in time (2018), and 'for' with a duration of time."},
+    {q:"5. Choose the word that is opposite in meaning to 'Ancient':", opts:["A. Old","B. Historic","C. Modern","D. Traditional"], ans:2, exp:"'Ancient' means very old, so its antonym (opposite) is 'Modern'."}
   ],
   "Social Studies": [
-    {q:"1. በአፍሪካ ረጅሙ ወንዝ የቱ ነው?", opts:["A. ኮንጎ","B. አባይ (Nile)","C. ኒጀር","D. ዛምቤዚ"], ans:1, exp:"የአባይ ወንዝ (Nile River) በዓለምም ሆነ በአፍሪካ ረጅሙ ወንዝ ነው።"},
-    {q:"2. የኢትዮጵያ ዋና ከተማ አዲስ አበባ የተመሰረተችው በማን ነው?", opts:["A. አፄ ቴዎድሮስ","B. አፄ ዮሐንስ","C. አፄ ምኒልክ እና እቴጌ ጣይቱ","D. አፄ ኃይለሥላሴ"], ans:2, exp:"አዲስ አበባ በ1879 ዓ.ም በአፄ ምኒልክ እና በእቴጌ ጣይቱ ተመሰረተች።"}
+    {q:"1. Which layer of the Earth's atmosphere contains the ozone layer?", opts:["A. Troposphere","B. Stratosphere","C. Mesosphere","D. Thermosphere"], ans:1, exp:"The stratosphere contains the ozone layer, which absorbs harmful ultraviolet (UV) radiation from the sun."},
+    {q:"2. Which of the following is a primary economic activity?", opts:["A. Manufacturing","B. Banking","C. Agriculture","D. Teaching"], ans:2, exp:"Primary economic activities involve extracting raw materials directly from nature, such as agriculture, fishing, and mining."},
+    {q:"3. The Battle of Adwa took place in:", opts:["A. 1888 E.C.","B. 1896 G.C.","C. 1935 G.C.","D. 1855 G.C."], ans:1, exp:"The historic Battle of Adwa was fought on March 2, 1896 G.C. (Yekatit 23, 1888 E.C.)."},
+    {q:"4. Which African country was never colonized by European powers?", opts:["A. Kenya","B. Ghana","C. Ethiopia","D. Nigeria"], ans:2, exp:"Ethiopia successfully defended its sovereignty against European colonization."},
+    {q:"5. Lines drawn on a map connecting places of equal temperature are called:", opts:["A. Isobars","B. Isohyets","C. Isotherms","D. Contours"], ans:2, exp:"Isotherms connect places with equal temperature (Isobars = pressure, Isohyets = rainfall)."}
   ]
 };
 
@@ -66,7 +78,7 @@ function addMsg(text, sender, btns = []) {
 
 function start() {
   chat.innerHTML = "";
-  addMsg("ሰላም! 👋 እኔ በሙአዝ ሁሴን የተዘጋጀሁ የ8ኛ ክፍል ሚኒስትሪ ጥናት ቦት ነኝ። ዛሬ በየትኛው ትምህርት ልፈትንህ?", "bot", [
+  addMsg("Hello! 👋 I am the Grade 8 Ministry Study Bot created by <b>Muaz Hussen</b>. Which subject do you want to practice today?", "bot", [
     {text:"🔬 General Science", action:()=>selectSub("General Science")},
     {text:"📐 Mathematics", action:()=>selectSub("Mathematics")},
     {text:"📖 English", action:()=>selectSub("English")},
@@ -89,8 +101,8 @@ function askQ() {
       action: () => checkAns(i)
     })));
   } else {
-    addMsg(`🎉 ጨርሰሃል! ውጤትህ፡ <b>${score} / ${list.length}</b> ነው። ሌላ ትምህርት መሞከር ትፈልጋለህ?`, "bot", [
-      {text:"🔄 አዎ፣ እንደገና ልጀምር", action:start}
+    addMsg(`🎉 Quiz Completed! Your score is: <b>${score} / ${list.length}</b>. Would you like to practice another subject?`, "bot", [
+      {text:"🔄 Yes, Try Another Subject", action:start}
     ]);
   }
 }
@@ -101,9 +113,9 @@ function checkAns(choice) {
   setTimeout(() => {
     if(choice === item.ans) {
       score++;
-      addMsg(`✅ <b>ትክክል!</b><br>${item.exp}`, "bot");
+      addMsg(`✅ <b>Correct!</b><br>${item.exp}`, "bot");
     } else {
-      addMsg(`❌ <b>ተሳስተሃል!</b> ትክክለኛው መልስ <b>${item.opts[item.ans]}</b> ነው።<br>💡 <b>ማብራሪያ፡</b> ${item.exp}`, "bot");
+      addMsg(`❌ <b>Incorrect!</b> The correct answer is <b>${item.opts[item.ans]}</b>.<br>💡 <b>Explanation:</b> ${item.exp}`, "bot");
     }
     idx++;
     setTimeout(askQ, 1200);
