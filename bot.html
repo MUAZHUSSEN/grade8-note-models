@@ -24,8 +24,10 @@ button:hover{background:#e2e8f0}
 <div id="chat"></div>
 <a href="index.html" class="back">⬅️ Back to Home Page</a>
 <script src="science_q.js"></script>
+<script src="science_q.js?v=2"></script>
 <script>
 const data = {
+  "General Science": window.scienceQuestions,
   "General Science": window.scienceQuestions || [],
   "Mathematics": [
     {q:"1. Solve for x: 3x - 5 = 16", opts:["A. 5","B. 6","C. 7","D. 21"], ans:2, exp:"Add 5 to both sides: 3x = 21. Divide by 3: x = 7."},
@@ -73,7 +75,7 @@ function addMsg(text, sender, btns = [], showFinish = false) {
 function start() {
   chat.innerHTML = "";
   addMsg("Hello! 👋 I am the Grade 8 Ministry Study Bot created by <b>Muaz Hussen</b>. Which subject do you want to practice today?", "bot", [
-    {text:"🔬 General Science (60 Questions)", action:()=>selectSub("General Science")},
+    {text:"🔬 General Science (60 Qs) (60 Questions)", action:()=>selectSub("General Science")},
     {text:"📐 Mathematics", action:()=>selectSub("Mathematics")},
     {text:"📖 English", action:()=>selectSub("English")},
     {text:"🌍 Social Studies", action:()=>selectSub("Social Studies")}
