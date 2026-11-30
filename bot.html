@@ -87,13 +87,25 @@ if(!val){
   return;
 }
 studentName = val;
-  addMsg(studentName,"user");
-  setTimeout(()=>addMsg(`ስለ ተገናኘን ደስ ብሎኛል፣ <b>${studentName}</b>! 🎉 ${lang==="am"?"የፈተና ትምህርት ይምረጡ፦":"Choose a subject:"}`,"bot",[
-    {text:"🔬 ${lang==="am"?"አጠቃላይ ሳይንስ (60 ጥያቄ • 60 ደቂቃ)":"General Science (60 Qs • 60 Min)"}",action:()=>selectSub("General Science")},
-    {text:"📐 ${lang==="am"?"ሂሳብ (40 ጥያቄ • 40 ደቂቃ)":"Mathematics (40 Qs • 40 Min)"}",action:()=>selectSub("Mathematics")},
-    {text:"📖 ${lang==="am"?"እንግሊዝኛ (50 ጥያቄ • 50 ደቂቃ)":"English (50 Qs • 50 Min)"}",action:()=>selectSub("English")},
-    {text:"🌍 ${lang==="am"?"ሶሻል ስተዲስ (70 ጥያቄ • 70 ደቂቃ)":"Social Studies (70 Qs • 70 Min)"}",action:()=>selectSub("Social Studies")}
-  ]),300);
+addMsg(studentName,"user");
+setTimeout(()=>{
+  if(lang === "am"){
+    addMsg(`ስለ ተገናኘን ደስ ብሎኛል፣ <b>${studentName}</b>! 🎉 የፈተና ትምህርት ይምረጡ፦`,"bot",[
+      {text:"🔬 አጠቃላይ ሳይንስ (60 ጥያቄ • 60 ደቂቃ)",action:()=>selectSub("General Science")},
+      {text:"📐 ሂሳብ (40 ጥያቄ • 40 ደቂቃ)",action:()=>selectSub("Mathematics")},
+      {text:"📚 እንግሊዝኛ (50 ጥያቄ • 50 ደቂቃ)",action:()=>selectSub("English")},
+      {text:"🌍 ሶሻል ስተዲስ (70 ጥያቄ • 70 ደቂቃ)",action:()=>selectSub("Social Studies")}
+    ]);
+  } else {
+    addMsg(`Nice to meet you, <b>${studentName}</b>! 🎉 Choose a subject:`,"bot",[
+      {text:"🔬 General Science (60 Qs • 60 Min)",action:()=>selectSub("General Science")},
+      {text:"📐 Mathematics (40 Qs • 40 Min)",action:()=>selectSub("Mathematics")},
+      {text:"📚 English (50 Qs • 50 Min)",action:()=>selectSub("English")},
+      {text:"🌍 Social Studies (70 Qs • 70 Min)",action:()=>selectSub("Social Studies")}
+    ]);
+  }
+  chat.scrollTop = chat.scrollHeight;
+},300);
 }
 function selectSub(s){
   sub=s;idx=0;score=0;answered=0;
