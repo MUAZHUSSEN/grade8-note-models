@@ -43,12 +43,38 @@ function addMsg(html,sender,btns=[],showFinish=false){
   if(showFinish&&answered>0){const f=document.createElement('button');f.className='finish-btn';f.textContent=`🏁 Finish & Get Certificate (${score}/${answered})`;f.onclick=()=>{o.remove();finishQuiz(false);};o.appendChild(f);}d.appendChild(o);}
   chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
 }
+let lang = "en";
+
 function start(){
-  clearInterval(timerInt);chat.innerHTML="";
-  addMsg("Hello! 👋 Welcome to the <b>Grade 8 Ministry Exam Portal</b> by <b>Muaz Hussen</b>.<br>Please enter your <b>Full Name</b> for your exam certificate:<input id='sname' placeholder='e.g. Muaz Hussen'>","bot",[{text:"➡️ Continue",cls:"primary-btn",action:saveName}]);
+clearInterval(timerInt);chat.innerHTML="";
+addMsg("ቋንቋ ይምረጡ / Select Language:<br><small>እባክዎን መጀመሪያ ቋንቋ ይምረጡ</small>","bot",[
+  {text:"🇪🇹 አማርኛ",cls:"primary-btn",action:()=>setLang("am")},
+  {text:"🇬🇧 English",cls:"primary-btn",action:()=>setLang("en")}
+]);
 }
+
+function setLang(selected){
+lang = selected;
+chat.innerHTML="";
+if(lang === "am"){
+  addMsg("ሰላም! 👋 ወደ <b>ሙአዝ ሁሴን</b> የ8ኛ ክፍል ሚኒስትሪ ፈተና ቦት እንኳን ደህና መጡ።<br>ለሰርተፊኬት የሚሆን <b>ሙሉ ስምዎን</b> ያስገቡ፦<input id='sname' placeholder='ምሳሌ፦ ሙአዝ ሁሴን'>","bot",[
+    {text:"➡ ቀጥል",cls:"primary-btn",action:saveName}
+  ]);
+} else {
+  addMsg("Hello! 👋 Welcome to the <b>Grade 8 Ministry Exam Portal</b> by <b>Muaz Hussen</b>.<br>Please enter your <b>Full Name</b> for your exam certificate:<input id='sname' placeholder='e.g. Muaz Hussen'>","bot",[
+    {text:"➡ Continue",cls:"primary-btn",action:saveName}
+  ]);
+}
+}
+
 function saveName(){
-  studentName=document.getElementById('sname').value.trim()||"Grade 8 Student";
+const el = document.getElementById('sname');
+const val = el ? el.value.trim() : "";
+if(!val){
+  addMsg(lang === "am" ? "⚠️ እባክዎን ቀጣይ ከመሄድዎ በፊት ሙሉ ስምዎን ያስገቡ!" : "⚠️ Please enter your Full Name before continuing!", "bot");
+  return;
+}
+studentName = val;
   addMsg(studentName,"user");
   setTimeout(()=>addMsg(`Nice to meet you, <b>${studentName}</b>! 🎉 Choose a subject:`,"bot",[
     {text:"🔬 General Science (60 Qs • 60 Min)",action:()=>selectSub("General Science")},
