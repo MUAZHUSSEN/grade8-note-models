@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fold Tutor - የእጥፋት ማብራሪያ</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #eef2f7;
+      color: #1e293b;
+    }
+    header {
+      background: #1e3799;
+      color: #fff;
+      padding: 18px 15px;
+      text-align: center;
+      border-bottom: 4px solid #f6b93b;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      opacity: 0.95;
+    }
+    .wrap {
+      max-width: 650px;
+      margin: 18px auto;
+      padding: 0 14px 30px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    .stage {
+      position: relative;
+      height: 220px;
+      background: linear-gradient(to bottom, #dbeafe 0%, #eff6ff 65%, #cbd5e1 65%, #94a3b8 100%);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 24px;
+    }
+    .arrow {
+      position: absolute;
+      bottom: 48px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #dc2626;
+      transition: transform 0.7s ease, opacity 0.4s ease;
+    }
+    .arrow.left {
+      left: 16px;
+    }
+    .arrow.right {
+      right: 16px;
+    }
+    .fold-svg {
+      width: 82%;
+      max-width: 460px;
+      height: 155px;
+      z-index: 2;
+    }
+    .layer-top {
+      fill: none;
+      stroke: #0f766e;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 0.8s ease;
+    }
+    .layer-mid {
+      fill: none;
+      stroke: #d97706;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 0.8s ease;
+    }
+    .layer-bot {
+      fill: none;
+      stroke: #1e3799;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: d 0.8s ease;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button, a.btn {
+      border: none;
+      background: #1e3799;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button.secondary, a.btn.secondary {
+      background: #0f766e;
+    }
+    button.neutral {
+      background: #475569;
+    }
+    .step-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .desc-box h2 {
+      margin: 4px 0 8px;
+      font-size: 18px;
+      color: #1e3799;
+    }
+    .desc-box p {
+      margin: 0 0 10px;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    .tip {
+      background: #f8fafc;
+      border-left: 4px solid #0f766e;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌍 Fold (እጥፋት) — Visual Tutor</h1>
+    <p>በምስል እና በእንቅስቃሴ ቀላል ማብራሪያ (8ኛ ክፍል ሶሻል ስተዲስ)</p>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="stage" id="stage">
+        <div class="arrow left" id="arrLeft">➡</div>
+        <div class="arrow right" id="arrRight">⬅</div>
+        <svg class="fold-svg" viewBox="0 0 440 150">
+          <path id="pBot" class="layer-bot" d="M 20 115 L 420 115" />
+          <path id="pMid" class="layer-mid" d="M 20 95 L 420 95" />
+          <path id="pTop" class="layer-top" d="M 20 75 L 420 75" />
+        </svg>
+      </div>
+
+      <div class="controls">
+        <button id="playBtn" onclick="togglePlay()">▶ አንቀሳቅስ</button>
+        <button class="secondary" onclick="prevStep()">⬅ ቀዳሚ</button>
+        <button class="secondary" onclick="nextStep()">ቀጥል ➡</button>
+        <button class="neutral" onclick="setStep(0)">↺ ዳግም</button>
+      </div>
+    </div>
+
+    <div class="card desc-box">
+      <span class="step-badge" id="stepBadge">ደረጃ 1 / 4</span>
+      <h2 id="stepTitle">መነሻ፡ ቀጥ ያሉ የመሬት ንጣፎች (Flat Rock Layers)</h2>
+      <p id="stepText">
+        መጀመሪያ የመሬት ቅርፊት ንጣፎች (ሰማያዊ፣ ብጫ እና አረንጓዴ መስመሮች) በአብዛኛው ቀጥ ብለው የተቀመጡ ናቸው። እስካሁን ከጎን የሚገፋ ኃይል (Compression) ጠንካራ አይደለም።
+      </p>
+      <div class="tip" id="stepTip">
+        💡 <b>ምሳሌ በአዕምሮህ ያዝ፦</b> በጠረጴዛ ላይ የተደረደሩ ቀጭን ወረቀቶችን ወይም ጨርቆችን አስብ።
+      </div>
+    </div>
+
+    <div class="controls">
+      <a class="btn secondary" href="social.html">📘 ወደ ሶሻል ስተዲስ</a>
+      <a class="btn" href="index.html">🏠 መነሻ ገጽ</a>
+      <a class="btn neutral" href="bot.html">🤖 የፈተና ቦት</a>
+    </div>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        badge: "ደረጃ 1 / 4",
+        title: "መነሻ፡ ቀጥ ያሉ የመሬት ንጣፎች (Flat Rock Layers)",
+        text: "መጀመሪያ የመሬት ንጣፎች በአብዛኛው ቀጥ ብለው የተቀመጡ ናቸው። እስካሁን የጎን ግፊት (Compression) ገና አልበረታም።",
+        tip: "💡 በአዕምሮህ ያዝ፦ በጠረጴዛ ላይ ቀጥ ብለው የተዘረጉ ቀጭን ወረቀቶችን ወይም ጨርቆችን አስብ።",
+        bot: "M 20 115 L 420 115",
+        mid: "M 20 95 L 420 95",
+        top: "M 20 75 L 420 75",
+        leftX: "translateX(0px)",
+        rightX: "translateX(0px)"
+      },
+      {
+        badge: "ደረጃ 2 / 4",
+        title: "የጎን ግፊት መጀመር (Compressional Force)",
+        text: "ከግራና ከቀኝ (ወደ ውስጣዊ አቅጣጫ) ኃይል መገፋት ይጀምራል። ንጣፎቹ እየተጠጋጉ መጨመቅ ይጀምራሉ።",
+        tip: "💡 እጅህን በወረቀቱ ሁለት ጫፎች አድርገህ በቀስታ ወደ ውስጥ ግፋ።",
+        bot: "M 45 115 L 395 115",
+        mid: "M 45 95 L 395 95",
+        top: "M 45 75 L 395 75",
+        leftX: "translateX(14px)",
+        rightX: "translateX(-14px)"
+      },
+      {
+        badge: "ደረጃ 3 / 4",
+        title: "ማጠፍ መጀመር (Folding Starts)",
+        text: "ድንጋዮቹ በቀላሉ ሳይሰበሩ (ሳይሰነጠቁ) ቀስ በቀስ መታጠፍ ይጀምራሉ። አንዳንድ ክፍሎች ወደ ላይ ከፍ ይላሉ፣ ሌሎች ደግሞ ወደ ታች ይቀመጣሉ።",
+        tip: "💡 ወረቀቱ ቀጥ ማለት ሲያቅተው መሃሉ ቀስ ብሎ ከፍ ይላል — ይህ ነው Fold መጀመሩ!",
+        bot: "M 70 115 Q 150 92 220 112 T 370 115",
+        mid: "M 70 95 Q 150 66 220 92 T 370 95",
+        top: "M 70 75 Q 150 40 220 72 T 370 75",
+        leftX: "translateX(26px)",
+        rightX: "translateX(-26px)"
+      },
+      {
+        badge: "ደረጃ 4 / 4",
+        title: "ሙሉ እጥፋት / Fold መፈጠር (Folded Layers)",
+        text: "በጠንካራ የጎን ግፊት ምክንያት ንጣፎቹ በግልጽ ታጥፈው ሞገድ መሰል ቅርጽ ይይዛሉ። በዚህ ሂደት የታጠፉ ተራሮች (Fold Mountains) ሊፈጠሩ ይችላሉ።",
+        tip: "💡 ቁልፍ ቃል፦ Fold ማለት ንጣፎች ሳይሰበሩ በግፊት መታጠፍ (bending/folding of rock layers) ማለት ነው።",
+        bot: "M 88 115 Q 155 72 220 112 Q 285 72 352 115",
+        mid: "M 88 95 Q 155 44 220 92 Q 285 44 352 95",
+        top: "M 88 75 Q 155 18 220 72 Q 285 18 352 75",
+        leftX: "translateX(36px)",
+        rightX: "translateX(-36px)"
+      }
+    ];
+
+    let current = 0;
+    let timer = null;
+
+    function render() {
+      const s = steps[current];
+      document.getElementById("stepBadge").textContent = s.badge;
+      document.getElementById("stepTitle").textContent = s.title;
+      document.getElementById("stepText").textContent = s.text;
+      document.getElementById("stepTip").innerHTML = s.tip;
+
+      document.getElementById("pBot").setAttribute("d", s.bot);
+      document.getElementById("pMid").setAttribute("d", s.mid);
+      document.getElementById("pTop").setAttribute("d", s.top);
+
+      document.getElementById("arrLeft").style.transform = s.leftX;
+      document.getElementById("arrRight").style.transform = s.rightX;
+    }
+
+    function setStep(idx) {
+      current = (idx + steps.length) % steps.length;
+      render();
+    }
+
+    function nextStep() {
+      stopPlay();
+      setStep(current + 1);
+    }
+
+    function prevStep() {
+      stopPlay();
+      setStep(current - 1);
+    }
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        document.getElementById("playBtn").textContent = "▶ አንቀሳቅስ";
+      }
+    }
+
+    function togglePlay() {
+      if (timer) {
+        stopPlay();
+      } else {
+        document.getElementById("playBtn").textContent = "⏸ አቁም";
+        timer = setInterval(() => {
+          setStep(current + 1);
+        }, 1600);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
