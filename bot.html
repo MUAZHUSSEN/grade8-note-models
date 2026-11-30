@@ -65,6 +65,16 @@ if(lang === "am"){
     {text:"➡ Continue",cls:"primary-btn",action:saveName}
   ]);
 }
+setTimeout(()=>{
+  const inp = document.getElementById('sname');
+  if(inp){
+    inp.focus();
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); saveName(); }
+    });
+  }
+  chat.scrollTop = chat.scrollHeight;
+}, 80);
 }
 
 function saveName(){
@@ -72,6 +82,8 @@ const el = document.getElementById('sname');
 const val = el ? el.value.trim() : "";
 if(!val){
   addMsg(lang === "am" ? "⚠️ እባክዎን ቀጣይ ከመሄድዎ በፊት ሙሉ ስምዎን ያስገቡ!" : "⚠️ Please enter your Full Name before continuing!", "bot");
+  if(el) el.focus();
+  chat.scrollTop = chat.scrollHeight;
   return;
 }
 studentName = val;
